@@ -24,11 +24,14 @@ public class NoteRepository(ApplicationDbContext context) : INoteRepository
 	public async Task<Note?> GetAsync(Guid id, IEntityFilter? entityFilter)
 	{
 		return await GetDbSet()
+			.AsNoTracking()
+			.AsSplitQuery()
 			.Include(n => n.NoteType)
 			.Include(n => n.Archive)
-			.Include(n => n.Tags)
+			.Include(n => n.Tags!.Where(t => !t.Deleted))
 			.Include(n => n.NoteImages)
-			.FirstOrDefaultAsync(n => n.Id == id && n.Deleted == false);
+			.FirstOrDefaultAsync(n => n.Id == id && !n.Deleted);
+
 	}
 
 	
